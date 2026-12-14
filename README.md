@@ -125,8 +125,11 @@ csv_size = result.csv_exports.first.size
 
 Emails the recipient(s) exports as attachments.
 
+An empty export raises `ArtVandelay::NoExportedDataError` before delivery.
+Pass `allow_empty: true` to send the message without attachments in this case.
+
 ```ruby
-email(to:, from: ArtVandelay.from_address, subject: "#{model_name} export", body: "#{model_name} export")
+email(to:, from: ArtVandelay.from_address, subject: "#{model_name} export", body: "#{model_name} export", format: :csv, allow_empty: false)
 ```
 
 |Argument|Description|
@@ -136,6 +139,7 @@ email(to:, from: ArtVandelay.from_address, subject: "#{model_name} export", body
 |`subject`|The email subject. Defaults to the following pattern: "User export"|
 |`body`|The email body. Defaults to the following pattern: "User export"|
 |`format`|The format of the export file. Either `:csv` or `:json`.|
+|`allow_empty`|Whether to deliver the email without attachments when the export is empty. Defaults to `false`.|
 
 ```ruby
 ArtVandelay::Export
