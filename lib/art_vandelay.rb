@@ -14,6 +14,9 @@ module ArtVandelay
   class Error < StandardError
   end
 
+  class NoExportedDataError < Error
+  end
+
   class Export
     class Result
       attr_reader :exports
@@ -66,15 +69,19 @@ module ArtVandelay
       from: ArtVandelay.from_address,
       subject: "#{model_name} export",
       body: "#{model_name} export",
-      format: :csv
+      format: :csv,
+      allow_empty: false
     )
       if from.nil?
         raise ArtVandelay::Error, "missing keyword: :from. Alternatively, set a value on ArtVandelay.from_address"
       end
 
-      mailer = ActionMailer::Base.mail(to: to, from: from, subject: subject, body: body)
       exports = public_send(format).exports
+      if exports.empty? && !allow_empty
+        raise NoExportedDataError, "No export data to attach"
+      end
 
+      mailer = ActionMailer::Base.mail(to: to, from: from, subject: subject, body: body)
       exports.each.with_index(1) do |export, index|
         if exports.one?
           mailer.attachments[file_name(format: format)] = export

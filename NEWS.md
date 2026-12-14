@@ -1,5 +1,6 @@
 Unreleased
 
+- Raises `ArtVandelay::NoExportedDataError` for an empty email export. Pass `allow_empty: true` to allow delivery without attachments.
 - Drops support for Ruby 3.0, since it is EOL.
 - Drops support for Rails 6.
 - Adds `Import#json`, `Export#json`, and `Export#email` (#34).

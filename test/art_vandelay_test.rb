@@ -340,6 +340,34 @@ class ArtVandelayTest < ActiveSupport::TestCase
       assert_equal "user-export-1989-12-31-00-00-00-UTC.json", json.filename
     end
 
+    [:csv, :json].each do |format|
+      test "it does not email an empty #{format.upcase} export by default" do
+        assert_no_emails do
+          error = assert_raises(ArtVandelay::Error) do
+            ArtVandelay::Export.new(User.none).email(
+              to: ["recipient@example.test"],
+              from: "sender@example.test",
+              format: format
+            )
+          end
+
+          assert_instance_of ArtVandelay::NoExportedDataError, error
+        end
+      end
+    end
+
+    test "it emails an empty export when allowed" do
+      assert_emails 1 do
+        ArtVandelay::Export.new(User.none).email(
+          to: ["recipient@example.test"],
+          from: "sender@example.test",
+          allow_empty: true
+        )
+      end
+
+      assert_empty ActionMailer::Base.deliveries.last.attachments
+    end
+
     test "it requires a from address" do
       User.create!(email: "user@xample.com", password: "password")
 
